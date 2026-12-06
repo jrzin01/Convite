@@ -6,8 +6,8 @@
  */
 const CONFIG = {
   // Nomes principais
-  nomeGarota: "Nome dela",
-  nomeRemetente: "Seu nome",
+  nomeGarota: "Lohanna",
+  nomeRemetente: "Jefinho",
 
   // Textos do convite inicial
   saudacaoInicial: "Olá, {nomeGarota}!",
