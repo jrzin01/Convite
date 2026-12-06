@@ -5,6 +5,7 @@
  * ============================================================
  */
 const CONFIG = {
+  web3formsKey: "8ae5cb51-b209-4349-95fe-a5a1082a7203",
   // Nomes principais
   nomeGarota: "Lohanna",
   nomeRemetente: "Jefinho",
