@@ -7,7 +7,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const SESSION_KEY = "romantic_invite_state_v1";
 
-  // Estado salvo durante a sessão
   const state = loadSessionState() || {
     currentStep: 0,
     accepted: false,
@@ -19,25 +18,12 @@ document.addEventListener("DOMContentLoaded", () => {
     notes: ""
   };
 
-  /* ----------------------------------------------------------
-     1. INICIALIZAÇÃO DA MOLDURA FLORAL E TEXTOS VIA CONFIG
-     ---------------------------------------------------------- */
   cloneCornerFlorals();
   populateTextsFromConfig();
 
-  /* ----------------------------------------------------------
-     2. EFEITOS VISUAIS EM CANVAS (PÉTALAS, BRILHOS, CORAÇÕES)
-     ---------------------------------------------------------- */
   const effects = initCanvasEffects();
-
-  /* ----------------------------------------------------------
-     3. MÚSICA INSTRUMENTAL OPCIONAL (WEB AUDIO API)
-     ---------------------------------------------------------- */
   const musicController = initMusicPlayer();
 
-  /* ----------------------------------------------------------
-     4. NAVEGAÇÃO ENTRE ETAPAS & PERSISTÊNCIA NA SESSÃO
-     ---------------------------------------------------------- */
   const stepPanels = document.querySelectorAll(".step-panel");
   const stepIndicator = document.getElementById("step-indicator");
   const stepDots = document.querySelectorAll(".step-dot");
@@ -45,9 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function saveState() {
     try {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(state));
-    } catch (_) {
-      // Ignora caso sessionStorage esteja indisponível
-    }
+    } catch (_) {}
   }
 
   function loadSessionState() {
@@ -69,7 +53,6 @@ document.addEventListener("DOMContentLoaded", () => {
       targetPanel.classList.add("active");
     }
 
-    // Atualiza indicador de progresso nas etapas de planejamento (2 a 5)
     if (stepNumber >= 2 && stepNumber <= 5) {
       stepIndicator.classList.remove("hidden");
       stepDots.forEach((dot) => {
@@ -81,7 +64,6 @@ document.addEventListener("DOMContentLoaded", () => {
       stepIndicator.classList.add("hidden");
     }
 
-    // Oculta o botão NÃO se sair da tela inicial
     if (stepNumber !== 0) {
       btnNo.style.display = "none";
       teaseToast.classList.remove("visible");
@@ -89,7 +71,6 @@ document.addEventListener("DOMContentLoaded", () => {
       btnNo.style.display = "inline-flex";
     }
 
-    // Efeitos especiais nas telas de celebração e resumo final
     if (stepNumber === 1) {
       effects.triggerHeartsCelebration();
     } else if (stepNumber === 6) {
@@ -100,7 +81,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // Botões "Voltar" presentes nas etapas
   document.querySelectorAll(".btn-back").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = Number(btn.dataset.target);
@@ -109,7 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* ----------------------------------------------------------
-     5. ETAPA 0: BOTÃO SIM & BOTÃO NÃO QUE FOGE
+     ETAPA 0: BOTÃO SIM & BOTÃO NÃO QUE FOGE
      ---------------------------------------------------------- */
   const btnYes = document.getElementById("btn-yes");
   const btnNo = document.getElementById("btn-no");
@@ -127,19 +107,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     goToStep(1);
 
-    // Inicia barra de transição suave e avança após alguns segundos
     const loader = document.querySelector(".transition-loader");
     loader.classList.remove("running");
     void loader.offsetWidth;
     loader.classList.add("running");
 
-    // Inicia a música suavemente caso ainda não esteja ligada
     if (!musicController.isPlaying()) {
       musicController.start();
     }
 
     setTimeout(() => {
-      // Só avança automaticamente se ainda estiver na tela de celebração
       if (state.currentStep === 1) {
         goToStep(2);
       }
@@ -259,7 +236,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* ----------------------------------------------------------
-     6. ETAPA 2: ESCOLHA DO HORÁRIO
+     ETAPA 2: ESCOLHA DO HORÁRIO
      ---------------------------------------------------------- */
   const timeOptionsContainer = document.getElementById("time-options");
   const specificTimeInput = document.getElementById("specific-time-input");
@@ -305,7 +282,7 @@ document.addEventListener("DOMContentLoaded", () => {
   validateTimeStep();
 
   /* ----------------------------------------------------------
-     7. ETAPA 3: CALENDÁRIO INTERATIVO + OPÇÃO FLEXÍVEL
+     ETAPA 3: CALENDÁRIO INTERATIVO + OPÇÃO FLEXÍVEL
      ---------------------------------------------------------- */
   const calPrev = document.getElementById("cal-prev");
   const calNext = document.getElementById("cal-next");
@@ -320,7 +297,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let viewYear = today.getFullYear();
   let viewMonth = today.getMonth();
 
-  // Se já houver uma data salva, abre o calendário no mês correspondente
   if (state.selectedDateISO) {
     const saved = parseISODate(state.selectedDateISO);
     if (saved && saved >= today) {
@@ -346,7 +322,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const monthFormatter = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
     calMonthLabel.textContent = monthFormatter.format(new Date(viewYear, viewMonth, 1));
 
-    // Impede navegar para meses anteriores ao atual
     const isCurrentMonth = viewYear === today.getFullYear() && viewMonth === today.getMonth();
     calPrev.disabled = isCurrentMonth;
 
@@ -369,7 +344,6 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.className = "cal-day";
       btn.textContent = day;
 
-      // Bloqueia datas passadas (mantém hoje e datas futuras disponíveis)
       if (dateObj < today) {
         btn.disabled = true;
       }
@@ -432,7 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
   updateDateStepUI();
 
   /* ----------------------------------------------------------
-     8. ETAPA 4: TIPO DE ENCONTRO (COM ILUSTRAÇÕES ELEGANTES)
+     ETAPA 4: TIPO DE ENCONTRO
      ---------------------------------------------------------- */
   const dateTypeContainer = document.getElementById("date-type-options");
   const btnNextType = document.getElementById("btn-next-type");
@@ -497,9 +471,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   btnNextType.addEventListener("click", () => goToStep(5));
   renderDateTypes();
-
   /* ----------------------------------------------------------
-     9. ETAPA 5: PERGUNTA PERSONALIZADA
+     ETAPA 5: PERGUNTA PERSONALIZADA + ENVIO POR E-MAIL
      ---------------------------------------------------------- */
   const notesTextarea = document.getElementById("notes-textarea");
   const btnConfirmAll = document.getElementById("btn-confirm-all");
@@ -510,47 +483,80 @@ document.addEventListener("DOMContentLoaded", () => {
     saveState();
   });
 
-  saveState();
-  });
+  function getSummaryData() {
+    let diaTexto = CONFIG.dia.opcaoFlexivel;
+    if (!state.dateFlexible && state.selectedDateISO) {
+      const d = parseISODate(state.selectedDateISO);
+      diaTexto = new Intl.DateTimeFormat("pt-BR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(d);
+      diaTexto = diaTexto.charAt(0).toUpperCase() + diaTexto.slice(1);
+    }
 
-  btnConfirmAll.addEventListener("click", () => {
+    const periodObj = CONFIG.horario.opcoes.find((o) => o.id === state.timePeriod);
+    let horarioTexto = periodObj ? periodObj.label : "";
+    if (state.specificTime) {
+      horarioTexto = horarioTexto
+        ? `${horarioTexto} — ${state.specificTime}`
+        : state.specificTime;
+    }
+
+    const typeObj = CONFIG.tipoEncontro.opcoes.find((o) => o.id === state.dateTypeId);
+    const tipoTexto = typeObj ? typeObj.titulo : "";
+    const obsTexto = state.notes ? state.notes : CONFIG.resumo.semObservacoes;
+
+    return { diaTexto, horarioTexto, tipoTexto, obsTexto };
+  }
+
+  async function sendChoicesByEmail() {
+    const key = CONFIG.web3formsKey;
+    if (!key || key === "COLE_SUA_ACCESS_KEY_AQUI") return;
+
+    const { diaTexto, horarioTexto, tipoTexto, obsTexto } = getSummaryData();
+
+    try {
+      await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          access_key: key,
+          subject: `Convite aceito! Respostas de ${CONFIG.nomeGarota}`,
+          from_name: CONFIG.nomeGarota,
+          Convidada: CONFIG.nomeGarota,
+          "Dia escolhido": diaTexto,
+          "Horário disponível": horarioTexto,
+          "Tipo de encontro": tipoTexto,
+          "Observações especiais": obsTexto
+        })
+      });
+    } catch (_) {}
+  }
+
+  btnConfirmAll.addEventListener("click", async () => {
     state.notes = notesTextarea.value.trim();
     saveState();
+
+    btnConfirmAll.disabled = true;
+    btnConfirmAll.textContent = "Confirmando...";
+
+    await sendChoicesByEmail();
+
+    btnConfirmAll.disabled = false;
+    btnConfirmAll.textContent = CONFIG.observacoes.textoBotaoConfirmar;
     goToStep(6);
   });
 
   /* ----------------------------------------------------------
-     10. ETAPA 6: RENDERIZAÇÃO DO RESUMO FINAL
+     ETAPA 6: RESUMO FINAL
      ---------------------------------------------------------- */
   function renderSummary() {
-    // Dia
-    let diaTexto = CONFIG.dia.opcaoFlexivel;
-    if (!state.dateFlexible && state.selectedDateISO) {
-      const d = parseISODate(state.selectedDateISO);
-      diaTexto = new Intl.DateTimeFormat("pt-BR", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      }).format(d);
-      diaTexto = diaTexto.charAt(0).toUpperCase() + diaTexto.slice(1);
-    }
-
-    // Horário
-    const periodObj = CONFIG.horario.opcoes.find((o) => o.id === state.timePeriod);
-    let horarioTexto = periodObj ? periodObj.label : "";
-    if (state.specificTime) {
-      horarioTexto = horarioTexto
-        ? `${horarioTexto} — ${state.specificTime}`
-        : state.specificTime;
-    }
-
-    // Tipo de encontro
-    const typeObj = CONFIG.tipoEncontro.opcoes.find((o) => o.id === state.dateTypeId);
-    const tipoTexto = typeObj ? typeObj.titulo : "";
-
-    // Observações
-    const obsTexto = state.notes ? state.notes : CONFIG.resumo.semObservacoes;
+    const { diaTexto, horarioTexto, tipoTexto, obsTexto } = getSummaryData();
 
     document.getElementById("val-summary-dia").textContent = diaTexto;
     document.getElementById("val-summary-horario").textContent = horarioTexto;
@@ -558,101 +564,11 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("val-summary-obs").textContent = obsTexto;
   }
 
-  /* ----------------------------------------------------------
-     RESTAURA A ETAPA SALVA SE RECARREGAR A PÁGINA NA SESSÃO
-     ---------------------------------------------------------- */
   if (state.currentStep && state.currentStep > 0) {
-    // Se estava na transição de celebração, vai direto ao planejamento
     const initialStep = state.currentStep === 1 ? 2 : state.currentStep;
     goToStep(initialStep);
   }
 
-  /* ----------------------------------------------------------
-     FUNÇÕES AUXILIARES: PREENCHIMENTO DO CONFIG & FLORES
-     ---------------------------------------------------------- */
-  function formatText(template) {
-    return template
-      .replace(/\{nomeGarota\}/g, CONFIG.nomeGarota)
-      .replace(/\{nomeRemetente\}/g, CONFIG.nomeRemetente);
-  }
-
-  function populateTextsFromConfig() {
-    document.getElementById("greeting-text").textContent = formatText(CONFIG.saudacaoInicial);
-    document.getElementById("subtitle-text").textContent = formatText(CONFIG.subtituloConvite);
-    document.getElementById("main-question-text").textContent = formatText(CONFIG.mensagemConvite);
-    document.getElementById("btn-yes").textContent = CONFIG.textoBotaoSim;
-    document.getElementById("btn-no").textContent = CONFIG.textoBotaoNao;
-    document.getElementById("sender-signature").textContent = formatText(CONFIG.resumo.assinatura);
-
-    document.getElementById("accepted-message").textContent = formatText(CONFIG.mensagemAceitou);
-    document.getElementById("accepted-subtitle").textContent = formatText(CONFIG.subtituloAceitou);
-
-    document.getElementById("time-title").textContent = CONFIG.horario.titulo;
-    document.getElementById("specific-time-label").textContent = CONFIG.horario.labelHorarioEspecifico;
-    document.getElementById("specific-time-input").placeholder = CONFIG.horario.placeholderHorarioEspecifico;
-
-    document.getElementById("date-title").textContent = CONFIG.dia.titulo;
-    document.getElementById("btn-flexible-date").textContent = CONFIG.dia.opcaoFlexivel;
-
-    document.getElementById("type-title").textContent = CONFIG.tipoEncontro.titulo;
-
-    document.getElementById("notes-title").textContent = CONFIG.observacoes.titulo;
-    document.getElementById("notes-subtitle").textContent = CONFIG.observacoes.subtitulo;
-    document.getElementById("notes-textarea").placeholder = CONFIG.observacoes.placeholder;
-    document.getElementById("btn-confirm-all").textContent = CONFIG.observacoes.textoBotaoConfirmar;
-
-    document.getElementById("summary-title").textContent = CONFIG.resumo.titulo;
-    document.getElementById("label-summary-dia").textContent = CONFIG.resumo.labels.dia;
-    document.getElementById("label-summary-horario").textContent = CONFIG.resumo.labels.horario;
-    document.getElementById("label-summary-tipo").textContent = CONFIG.resumo.labels.tipo;
-    document.getElementById("
-    // Dia
-    let diaTexto = CONFIG.dia.opcaoFlexivel;
-    if (!state.dateFlexible && state.selectedDateISO) {
-      const d = parseISODate(state.selectedDateISO);
-      diaTexto = new Intl.DateTimeFormat("pt-BR", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      }).format(d);
-      diaTexto = diaTexto.charAt(0).toUpperCase() + diaTexto.slice(1);
-    }
-
-    // Horário
-    const periodObj = CONFIG.horario.opcoes.find((o) => o.id === state.timePeriod);
-    let horarioTexto = periodObj ? periodObj.label : "";
-    if (state.specificTime) {
-      horarioTexto = horarioTexto
-        ? `${horarioTexto} — ${state.specificTime}`
-        : state.specificTime;
-    }
-
-    // Tipo de encontro
-    const typeObj = CONFIG.tipoEncontro.opcoes.find((o) => o.id === state.dateTypeId);
-    const tipoTexto = typeObj ? typeObj.titulo : "";
-
-    // Observações
-    const obsTexto = state.notes ? state.notes : CONFIG.resumo.semObservacoes;
-
-    document.getElementById("val-summary-dia").textContent = diaTexto;
-    document.getElementById("val-summary-horario").textContent = horarioTexto;
-    document.getElementById("val-summary-tipo").textContent = tipoTexto;
-    document.getElementById("val-summary-obs").textContent = obsTexto;
-  }
-
-  /* ----------------------------------------------------------
-     RESTAURA A ETAPA SALVA SE RECARREGAR A PÁGINA NA SESSÃO
-     ---------------------------------------------------------- */
-  if (state.currentStep && state.currentStep > 0) {
-    // Se estava na transição de celebração, vai direto ao planejamento
-    const initialStep = state.currentStep === 1 ? 2 : state.currentStep;
-    goToStep(initialStep);
-  }
-
-  /* ----------------------------------------------------------
-     FUNÇÕES AUXILIARES: PREENCHIMENTO DO CONFIG & FLORES
-     ---------------------------------------------------------- */
   function formatText(template) {
     return template
       .replace(/\{nomeGarota\}/g, CONFIG.nomeGarota)
@@ -700,9 +616,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  /* ----------------------------------------------------------
-     CANVAS DE PÉTALAS, BRILHOS E CORAÇÕES
-     ---------------------------------------------------------- */
   function initCanvasEffects() {
     const canvas = document.getElementById("effects-canvas");
     const ctx = canvas.getContext("2d");
@@ -851,9 +764,6 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
-  /* ----------------------------------------------------------
-     MÚSICA INSTRUMENTAL ROMÂNTICA OPCIONAL
-     ---------------------------------------------------------- */
   function initMusicPlayer() {
     const toggleBtn = document.getElementById("music-toggle");
     const label = document.getElementById("music-label");
