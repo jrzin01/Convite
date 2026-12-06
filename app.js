@@ -582,4 +582,293 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("sender-signature").textContent = formatText(CONFIG.resumo.assinatura);
 
     document.getElementById("accepted-message").textContent = formatText(CONFIG.mensagemAceitou);
-    document.getElementById("accepted-subtitle").textConten
+    document.getElementById("accepted-subtitle").textContent = formatText(CONFIG.subtituloAceitou);
+
+    document.getElementById("time-title").textContent = CONFIG.horario.titulo;
+    document.getElementById("specific-time-label").textContent = CONFIG.horario.labelHorarioEspecifico;
+    document.getElementById("specific-time-input").placeholder = CONFIG.horario.placeholderHorarioEspecifico;
+
+    document.getElementById("date-title").textContent = CONFIG.dia.titulo;
+    document.getElementById("btn-flexible-date").textContent = CONFIG.dia.opcaoFlexivel;
+
+    document.getElementById("type-title").textContent = CONFIG.tipoEncontro.titulo;
+
+    document.getElementById("notes-title").textContent = CONFIG.observacoes.titulo;
+    document.getElementById("notes-subtitle").textContent = CONFIG.observacoes.subtitulo;
+    document.getElementById("notes-textarea").placeholder = CONFIG.observacoes.placeholder;
+    document.getElementById("btn-confirm-all").textContent = CONFIG.observacoes.textoBotaoConfirmar;
+
+    document.getElementById("summary-title").textContent = CONFIG.resumo.titulo;
+    document.getElementById("label-summary-dia").textContent = CONFIG.resumo.labels.dia;
+    document.getElementById("label-summary-horario").textContent = CONFIG.resumo.labels.horario;
+    document.getElementById("label-summary-tipo").textContent = CONFIG.resumo.labels.tipo;
+    document.getElementById("label-summary-obs").textContent = CONFIG.resumo.labels.observacoes;
+    document.getElementById("summary-final-message").textContent = formatText(CONFIG.resumo.mensagemFinal);
+    document.getElementById("summary-signature").textContent = formatText(CONFIG.resumo.assinatura);
+  }
+
+  function cloneCornerFlorals() {
+    const template = document.getElementById("floral-template");
+    document.querySelectorAll(".corner-flower").forEach((svg) => {
+      svg.innerHTML = template.innerHTML;
+    });
+  }
+
+  /* ----------------------------------------------------------
+     CANVAS DE PÉTALAS, BRILHOS E CORAÇÕES
+     ---------------------------------------------------------- */
+  function initCanvasEffects() {
+    const canvas = document.getElementById("effects-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const petalPalette = [
+      "rgba(180, 32, 58, 0.65)",
+      "rgba(130, 18, 40, 0.68)",
+      "rgba(242, 188, 202, 0.62)",
+      "rgba(224, 134, 158, 0.58)"
+    ];
+
+    class Petal {
+      constructor() {
+        this.reset(true);
+      }
+      reset(initial = false) {
+        this.x = Math.random() * width;
+        this.y = initial ? Math.random() * height : -20;
+        this.size = 6 + Math.random() * 8;
+        this.speedY = 0.45 + Math.random() * 0.75;
+        this.speedX = (Math.random() - 0.5) * 0.45;
+        this.angle = Math.random() * Math.PI * 2;
+        this.spin = (Math.random() - 0.5) * 0.02;
+        this.tick = Math.random() * 100;
+        this.flip = Math.random() * Math.PI;
+        this.color = petalPalette[Math.floor(Math.random() * petalPalette.length)];
+      }
+      update() {
+        this.tick += 1;
+        this.y += this.speedY;
+        this.x += this.speedX + Math.sin(this.tick * 0.02) * 0.5;
+        this.angle += this.spin;
+        this.flip += 0.022;
+        if (this.y > height + 25) this.reset(false);
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.scale(1, Math.cos(this.flip) * 0.6 + 0.4);
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -this.size);
+        ctx.bezierCurveTo(this.size * 0.9, -this.size * 0.55, this.size * 0.9, this.size * 0.55, 0, this.size);
+        ctx.bezierCurveTo(-this.size * 0.9, this.size * 0.55, -this.size * 0.9, -this.size * 0.55, 0, -this.size);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    class Sparkle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.r = 0.8 + Math.random() * 1.7;
+        this.alpha = Math.random() * 0.7;
+        this.delta = (0.005 + Math.random() * 0.01) * (Math.random() < 0.5 ? 1 : -1);
+      }
+      update() {
+        this.alpha += this.delta;
+        this.y -= 0.14;
+        if (this.alpha <= 0 || this.alpha >= 0.8) this.delta *= -1;
+        if (this.y < -10) {
+          this.y = height + 10;
+          this.x = Math.random() * width;
+        }
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, this.alpha));
+        ctx.fillStyle = "#f4e2a1";
+        ctx.shadowColor = "#d4af37";
+        ctx.shadowBlur = 7;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    class FloatingHeart {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.size = 8 + Math.random() * 10;
+        this.vx = (Math.random() - 0.5) * 1.8;
+        this.vy = -(1.2 + Math.random() * 2.2);
+        this.alpha = 0.9;
+        this.color = Math.random() < 0.5 ? "#c91e3d" : "#e88da1";
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= 0.007;
+      }
+      draw() {
+        if (this.alpha <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.alpha);
+        ctx.translate(this.x, this.y);
+        ctx.fillStyle = this.color;
+        const s = this.size * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.6);
+        ctx.bezierCurveTo(s * 1.2, -s * 0.6, s * 1.7, s * 0.9, 0, s * 2);
+        ctx.bezierCurveTo(-s * 1.7, s * 0.9, -s * 1.2, -s * 0.6, 0, s * 0.6);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    const petals = Array.from({ length: 20 }, () => new Petal());
+    const sparkles = Array.from({ length: 28 }, () => new Sparkle());
+    let hearts = [];
+
+    function loop() {
+      ctx.clearRect(0, 0, width, height);
+      sparkles.forEach((s) => { s.update(); s.draw(); });
+      petals.forEach((p) => { p.update(); p.draw(); });
+
+      hearts = hearts.filter((h) => h.alpha > 0.02);
+      hearts.forEach((h) => { h.update(); h.draw(); });
+
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    return {
+      triggerHeartsCelebration() {
+        for (let i = 0; i < 32; i++) {
+          hearts.push(new FloatingHeart(width * (0.25 + Math.random() * 0.5), height * (0.4 + Math.random() * 0.3)));
+        }
+      },
+      triggerFinalSparkleWave() {
+        for (let i = 0; i < 16; i++) {
+          sparkles.push(new Sparkle());
+        }
+      }
+    };
+  }
+
+  /* ----------------------------------------------------------
+     MÚSICA INSTRUMENTAL ROMÂNTICA OPCIONAL
+     ---------------------------------------------------------- */
+  function initMusicPlayer() {
+    const toggleBtn = document.getElementById("music-toggle");
+    const label = document.getElementById("music-label");
+    let audioCtx = null;
+    let masterGain = null;
+    let playing = false;
+    let timer = null;
+    let step = 0;
+
+    const NOTES = {
+      F3: 174.61, Bb3: 233.08, C4: 261.63, D4: 293.66,
+      F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16,
+      C5: 523.25, D5: 587.33, E5: 659.25
+    };
+
+    const sequence = [
+      { bass: NOTES.F3, melody: NOTES.A4 }, { melody: NOTES.C5 }, { melody: NOTES.E5 }, { melody: NOTES.C5 },
+      { bass: NOTES.D4, melody: NOTES.F4 }, { melody: NOTES.A4 }, { melody: NOTES.D5 }, { melody: NOTES.C5 },
+      { bass: NOTES.Bb3, melody: NOTES.D5 }, { melody: NOTES.F4 }, { melody: NOTES.Bb4 }, { melody: NOTES.A4 },
+      { bass: NOTES.C4, melody: NOTES.G4 }, { melody: NOTES.C5 }, { melody: NOTES.E5 }, { melody: NOTES.G4 }
+    ];
+
+    function setupAudio() {
+      if (audioCtx) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.0001;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 1700;
+
+      const delay = audioCtx.createDelay();
+      delay.delayTime.value = 0.35;
+      const feedback = audioCtx.createGain();
+      feedback.gain.value = 0.3;
+
+      filter.connect(masterGain);
+      filter.connect(delay);
+      delay.connect(feedback);
+      feedback.connect(delay);
+      delay.connect(masterGain);
+
+      masterGain.connect(audioCtx.destination);
+      masterGain._input = filter;
+    }
+
+    function playNote(freq, dur, vol, type) {
+      if (!audioCtx || !playing) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(masterGain._input);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    }
+
+    function tick() {
+      if (!playing) return;
+      const item = sequence[step % sequence.length];
+      if (item.bass) playNote(item.bass, 2.5, 0.13, "sine");
+      if (item.melody) playNote(item.melody, 1.5, 0.14, "triangle");
+      step++;
+      timer = setTimeout(tick, 560);
+    }
+
+    function start() {
+      setupAudio();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      playing = true;
+      masterGain.gain.setTargetAtTime(0.5, audioCtx.currentTime, 0.25);
+      toggleBtn.classList.add("playing");
+      label.textContent = "Música: On";
+      clearTimeout(timer);
+      tick();
+    }
+
+    function stop() {
+      playing = false;
+      clearTimeout(timer);
+      if (audioCtx && masterGain) {
+        masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2);
+      }
+      toggleBtn.classList.remove("playing");
+      label.textContent = "Música: Off";
+    }
+
+    toggleBtn.addEventListener("click", () => (playing ? stop() : start()));
+
+    return {
+      start,
+      stop,
+      isPlaying: () => playing
+    };
+  }
+});
