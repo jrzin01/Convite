@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Um Convite Especial</title>
+
+  <!-- Tipografia elegante: Cursiva + Serifada -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Iluminação ambiente e borda fina dourada -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="inner-gold-border" aria-hidden="true"></div>
+
+  <!-- Canvas para pétalas caindo, brilhos e corações -->
+  <canvas id="effects-canvas" aria-hidden="true"></canvas>
+
+  <!-- Moldura floral ornamental nos quatro cantos -->
+  <div class="floral-frame" aria-hidden="true">
+    <svg id="floral-template" style="display: none" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="roseWineOuter" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#9e1b32" />
+          <stop offset="55%" stop-color="#690e1e" />
+          <stop offset="100%" stop-color="#36050e" />
+        </radialGradient>
+        <radialGradient id="roseWineMid" cx="45%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#c22d48" />
+          <stop offset="65%" stop-color="#7a1224" />
+          <stop offset="100%" stop-color="#450813" />
+        </radialGradient>
+        <radialGradient id="roseWineCenter" cx="50%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#e35670" />
+          <stop offset="55%" stop-color="#8c162b" />
+          <stop offset="100%" stop-color="#4d0915" />
+        </radialGradient>
+        <radialGradient id="rosePinkOuter" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#fbe7ec" />
+          <stop offset="55%" stop-color="#ebb4c2" />
+          <stop offset="100%" stop-color="#bd6c81" />
+        </radialGradient>
+        <radialGradient id="rosePinkInner" cx="45%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#fff5f7" />
+          <stop offset="60%" stop-color="#f2c4cf" />
+          <stop offset="100%" stop-color="#cc7b90" />
+        </radialGradient>
+        <radialGradient id="blossomPearl" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="70%" stop-color="#f7ebe6" />
+          <stop offset="100%" stop-color="#e5c7ce" />
+        </radialGradient>
+        <linearGradient id="leafGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#53734a" />
+          <stop offset="50%" stop-color="#2f4a2b" />
+          <stop offset="100%" stop-color="#1a2c18" />
+        </linearGradient>
+        <linearGradient id="leafGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#698b5b" />
+          <stop offset="55%" stop-color="#3b5934" />
+          <stop offset="100%" stop-color="#21351e" />
+        </linearGradient>
+        <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#4d3b22" />
+          <stop offset="50%" stop-color="#3d5230" />
+          <stop offset="100%" stop-color="#27361f" />
+        </linearGradient>
+        <radialGradient id="goldDot" cx="35%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#fff2bd" />
+          <stop offset="60%" stop-color="#d4af37" />
+          <stop offset="100%" stop-color="#8a6814" />
+        </radialGradient>
+      </defs>
+
+      <!-- Galhos -->
+      <path d="M -5,18 C 55,22 110,48 165,30 C 205,16 245,25 280,10" fill="none" stroke="url(#stemGrad)" stroke-width="3.2" stroke-linecap="round" />
+      <path d="M 18,-5 C 24,58 45,112 28,168 C 16,208 26,245 12,282" fill="none" stroke="url(#stemGrad)" stroke-width="3.2" stroke-linecap="round" />
+      <path d="M 42,42 C 95,62 128,88 158,125" fill="none" stroke="url(#stemGrad)" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+      <path d="M 132,36 C 172,56 205,65 235,54" fill="none" stroke="url(#stemGrad)" stroke-width="1.6" stroke-linecap="round" opacity="0.8" />
+      <path d="M 35,130 C 56,172 64,204 52,235" fill="none" stroke="url(#stemGrad)" stroke-width="1.6" stroke-linecap="round" opacity="0.8" />
+
+      <!-- Folhas -->
+      <g>
+        <path d="M 122,35 C 142,8 175,12 192,30 C 168,45 142,46 122,35 Z" fill="url(#leafGrad1)" />
+        <path d="M 124,35 Q 155,28 188,30" fill="none" stroke="#89aa78" stroke-width="0.8" opacity="0.55" />
+        <path d="M 178,28 C 200,5 230,12 246,32 C 222,43 196,41 178,28 Z" fill="url(#leafGrad2)" />
+        <path d="M 181,28 Q 212,23 242,31" fill="none" stroke="#9ab88a" stroke-width="0.8" opacity="0.5" />
+        <path d="M 226,22 C 248,6 272,14 282,28 C 262,36 240,33 226,22 Z" fill="url(#leafGrad1)" />
+
+        <path d="M 34,122 C 8,142 12,175 30,192 C 45,168 46,142 34,122 Z" fill="url(#leafGrad2)" />
+        <path d="M 34,125 Q 27,156 30,188" fill="none" stroke="#9ab88a" stroke-width="0.8" opacity="0.5" />
+        <path d="M 28,178 C 5,200 12,230 32,246 C 43,222 41,196 28,178 Z" fill="url(#leafGrad1)" />
+        <path d="M 28,181 Q 23,212 31,242" fill="none" stroke="#89aa78" stroke-width="0.8" opacity="0.55" />
+        <path d="M 22,226 C 6,248 14,272 28,282 C 36,262 33,240 22,226 Z" fill="url(#leafGrad2)" />
+
+        <path d="M 88,68 C 118,56 146,72 152,96 C 126,98 102,88 88,68 Z" fill="url(#leafGrad1)" />
+        <path d="M 68,88 C 56,118 72,146 96,152 C 98,126 88,102 68,88 Z" fill="url(#leafGrad2)" />
+      </g>
+
+      <!-- Pequenos detalhes dourados -->
+      <circle cx="255" cy="18" r="3" fill="url(#goldDot)" />
+      <circle cx="212" cy="48" r="2.4" fill="url(#goldDot)" />
+      <circle cx="18" cy="255" r="3" fill="url(#goldDot)" />
+      <circle cx="48" cy="212" r="2.4" fill="url(#goldDot)" />
+
+      <!-- Pequenas flores complementares -->
+      <g transform="translate(198, 34)">
+        <ellipse cx="0" cy="-7" rx="4.2" ry="6.8" fill="url(#blossomPearl)" />
+        <ellipse cx="7" cy="-2" rx="4.2" ry="6.8" transform="rotate(72)" fill="url(#blossomPearl)" />
+        <ellipse cx="4" cy="6" rx="4.2" ry="6.8" transform="rotate(144)" fill="url(#blossomPearl)" />
+        <ellipse cx="-4" cy="6" rx="4.2" ry="6.8" transform="rotate(216)" fill="url(#blossomPearl)" />
+        <ellipse cx="-7" cy="-2" rx="4.2" ry="6.8" transform="rotate(288)" fill="url(#blossomPearl)" />
+        <circle cx="0" cy="0" r="3" fill="url(#goldDot)" />
+      </g>
+
+      <g transform="translate(34, 198) scale(0.9)">
+        <ellipse cx="0" cy="-7" rx="4.2" ry="6.8" fill="url(#blossomPearl)" />
+        <ellipse cx="7" cy="-2" rx="4.2" ry="6.8" transform="rotate(72)" fill="url(#blossomPearl)" />
+        <ellipse cx="4" cy="6" rx="4.2" ry="6.8" transform="rotate(144)" fill="url(#blossomPearl)" />
+        <ellipse cx="-4" cy="6" rx="4.2" ry="6.8" transform="rotate(216)" fill="url(#blossomPearl)" />
+        <ellipse cx="-7" cy="-2" rx="4.2" ry="6.8" transform="rotate(288)" fill="url(#blossomPearl)" />
+        <circle cx="0" cy="0" r="3" fill="url(#goldDot)" />
+      </g>
+
+      <!-- Rosas rosa-claro -->
+      <g transform="translate(128, 44)">
+        <path d="M 0,-26 C 18,-26 28,-10 22,6 C 14,22 -14,22 -22,6 C -28,-10 -18,-26 0,-26 Z" fill="url(#rosePinkOuter)" />
+        <path d="M -20,-8 C -22,-22 -2,-26 10,-18 C 24,-10 22,12 6,18 C -8,22 -18,10 -20,-8 Z" fill="url(#rosePinkOuter)" opacity="0.92" />
+        <path d="M 0,-18 C 12,-18 18,-6 14,5 C 8,14 -8,14 -14,5 C -18,-6 -12,-18 0,-18 Z" fill="url(#rosePinkInner)" />
+        <path d="M -9,-4 C -10,-12 2,-15 8,-9 C 14,-2 10,9 1,11 C -7,12 -11,4 -9,-4 Z" fill="#f7cad6" />
+        <path d="M -4,-2 C -4,-7 3,-8 6,-4 C 8,1 5,6 0,6 C -4,6 -5,2 -4,-2 Z" fill="#d97d94" />
+      </g>
+
+      <g transform="translate(46, 128) scale(0.95)">
+        <path d="M 0,-26 C 18,-26 28,-10 22,6 C 14,22 -14,22 -22,6 C -28,-10 -18,-26 0,-26 Z" fill="url(#rosePinkOuter)" />
+        <path d="M -20,-8 C -22,-22 -2,-26 10,-18 C 24,-10 22,12 6,18 C -8,22 -18,10 -20,-8 Z" fill="url(#rosePinkOuter)" opacity="0.92" />
+        <path d="M 0,-18 C 12,-18 18,-6 14,5 C 8,14 -8,14 -14,5 C -18,-6 -12,-18 0,-18 Z" fill="url(#rosePinkInner)" />
+        <path d="M -9,-4 C -10,-12 2,-15 8,-9 C 14,-2 10,9 1,11 C -7,12 -11,4 -9,-4 Z" fill="#f7cad6" />
+        <path d="M -4,-2 C -4,-7 3,-8 6,-4 C 8,1 5,6 0,6 C -4,6 -5,2 -4,-2 Z" fill="#d97d94" />
+      </g>
+
+      <!-- Rosa principal vinho -->
+      <g transform="translate(56, 56)">
+        <path d="M 0,-46 C 28,-46 46,-22 40,8 C 34,36 6,46 -18,38 C -42,30 -48,-4 -34,-26 C -24,-40 -12,-46 0,-46 Z" fill="url(#roseWineOuter)" />
+        <path d="M -34,-18 C -40,-38 -12,-48 12,-38 C 36,-28 46,2 30,26 C 16,44 -16,42 -30,22 C -40,8 -38,-6 -34,-18 Z" fill="url(#roseWineOuter)" opacity="0.92" />
+        <path d="M 4,-34 C 24,-32 34,-12 28,10 C 22,28 -4,34 -20,24 C -36,14 -34,-14 -18,-26 C -10,-32 -2,-35 4,-34 Z" fill="url(#roseWineMid)" />
+        <path d="M -24,-6 C -26,-24 -4,-34 14,-24 C 30,-16 30,10 16,22 C 2,32 -18,24 -24,6 Z" fill="url(#roseWineMid)" opacity="0.95" />
+        <path d="M 0,-22 C 14,-22 22,-8 18,6 C 12,18 -6,20 -16,12 C -24,4 -20,-14 -8,-20 C -5,-22 -2,-22 0,-22 Z" fill="url(#roseWineCenter)" />
+        <path d="M -12,-6 C -12,-16 2,-20 10,-12 C 18,-4 14,10 2,12 C -8,14 -13,4 -12,-6 Z" fill="#a81d36" />
+        <path d="M -5,-4 C -5,-10 4,-11 8,-5 C 11,1 6,8 -1,7 C -6,6 -8,-1 -5,-4 Z" fill="#6b0d1e" />
+      </g>
+    </svg>
+
+    <svg class="corner-flower corner-tl" viewBox="0 0 320 320"></svg>
+    <svg class="corner-flower corner-tr" viewBox="0 0 320 320"></svg>
+    <svg class="corner-flower corner-bl" viewBox="0 0 320 320"></svg>
+    <svg class="corner-flower corner-br" viewBox="0 0 320 320"></svg>
+  </div>
+
+  <!-- Controle opcional de música -->
+  <button id="music-toggle" class="music-toggle" type="button" aria-label="Ativar ou desativar música romântica">
+    <span class="music-bars" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+    <span id="music-label">Música: Off</span>
+  </button>
+
+  <!-- Container Principal -->
+  <main class="stage">
+    <section class="card" aria-live="polite">
+      <!-- Ornamento superior -->
+      <div class="ornament-top" aria-hidden="true">
+        <span class="ornament-line"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+        </svg>
+        <span class="ornament-line"></span>
+      </div>
+
+      <!-- Indicador sutil de etapa (exibido apenas durante o planejamento) -->
+      <div id="step-indicator" class="step-indicator hidden" aria-hidden="true">
+        <span class="step-dot" data-step="2"></span>
+        <span class="step-dot" data-step="3"></span>
+        <span class="step-dot" data-step="4"></span>
+        <span class="step-dot" data-step="5"></span>
+      </div>
+
+      <!-- ETAPA 0: TELA INICIAL DO CONVITE -->
+      <div id="step-0" class="step-panel active">
+        <p id="greeting-text" class="greeting-cursive"></p>
+        <p id="subtitle-text" class="subtitle-soft"></p>
+        <h1 id="main-question-text" class="main-question"></h1>
+
+        <div class="heart-divider" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+        </div>
+
+        <div class="buttons-row">
+          <button id="btn-yes" class="btn btn-primary" type="button"></button>
+          <span id="btn-no-placeholder" class="btn-no-placeholder" aria-hidden="true"></span>
+          <button id="btn-no" class="btn btn-no" type="button"></button>
+        </div>
+
+        <p id="sender-signature" class="sender-signature"></p>
+      </div>
+
+      <!-- ETAPA 1: APÓS CLICAR EM SIM -->
+      <div id="step-1" class="step-panel">
+        <div class="celebration-heart" aria-hidden="true">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="#7a1224">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+        </div>
+        <h2 id="accepted-message" class="accepted-title"></h2>
+        <p id="accepted-subtitle" class="accepted-subtitle"></p>
+        <div class="transition-loader" aria-hidden="true">
+          <span></span>
+        </div>
+      </div>
+
+      <!-- ETAPA 2: ESCOLHA DO HORÁRIO -->
+      <div id="step-2" class="step-panel">
+        <h2 id="time-title" class="step-title"></h2>
+        <div id="time-options" class="options-grid two-cols"></div>
+
+        <div class="specific-time-box">
+          <label id="specific-time-label" for="specific-time-input" class="field-label"></label>
+          <input id="specific-time-input" type="text" class="elegant-input" maxlength="40" />
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-secondary btn-back" data-target="0">Voltar</button>
+          <button id="btn-next-time" type="button" class="btn btn-primary" disabled>Continuar</button>
+        </div>
+      </div>
+
+      <!-- ETAPA 3: ESCOLHA DO DIA (CALENDÁRIO INTERATIVO) -->
+      <div id="step-3" class="step-panel">
+        <h2 id="date-title" class="step-title"></h2>
+
+        <div class="calendar-wrapper">
+          <div class="calendar-header">
+            <button id="cal-prev" type="button" class="cal-nav-btn" aria-label="Mês anterior">&#8249;</button>
+            <span id="cal-month-label" class="cal-month-label"></span>
+            <button id="cal-next" type="button" class="cal-nav-btn" aria-label="Próximo mês">&#8250;</button>
+          </div>
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+          </div>
+          <div id="calendar-days" class="calendar-days"></div>
+        </div>
+
+        <button id="btn-flexible-date" type="button" class="choice-pill"></button>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-secondary btn-back" data-target="2">Voltar</button>
+          <button id="btn-next-date" type="button" class="btn btn-primary" disabled>Continuar</button>
+        </div>
+      </div>
+
+      <!-- ETAPA 4: TIPO DE ENCONTRO -->
+      <div id="step-4" class="step-panel">
+        <h2 id="type-title" class="step-title"></h2>
+        <div id="date-type-options" class="date-type-grid"></div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-secondary btn-back" data-target="3">Voltar</button>
+          <button id="btn-next-type" type="button" class="btn btn-primary" disabled>Continuar</button>
+        </div>
+      </div>
+
+      <!-- ETAPA 5: PERGUNTA PERSONALIZADA -->
+      <div id="step-5" class="step-panel">
+        <h2 id="notes-title" class="step-title"></h2>
+        <p id="notes-subtitle" class="step-subtitle"></p>
+
+        <textarea id="notes-textarea" class="elegant-textarea" rows="4" maxlength="400"></textarea>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-secondary btn-back" data-target="4">Voltar</button>
+          <button id="btn-confirm-all" type="button" class="btn btn-primary"></button>
+        </div>
+      </div>
+
+      <!-- ETAPA 6: CONFIRMAÇÃO E RESUMO FINAL -->
+      <div id="step-6" class="step-panel">
+        <h2 id="summary-title" class="summary-title"></h2>
+
+        <div class="summary-card">
+          <div class="summary-item">
+            <span id="label-summary-dia" class="summary-label"></span>
+            <strong id="val-summary-dia" class="summary-value"></strong>
+          </div>
+          <div class="summary-item">
+            <span id="label-summary-horario" class="summary-label"></span>
+            <strong id="val-summary-horario" class="summary-value"></strong>
+          </div>
+          <div class="summary-item">
+            <span id="label-summary-tipo" class="summary-label"></span>
+            <strong id="val-summary-tipo" class="summary-value"></strong>
+          </div>
+          <div class="summary-item">
+            <span id="label-summary-obs" class="summary-label"></span>
+            <p id="val-summary-obs" class="summary-value summary-notes"></p>
+          </div>
+        </div>
+
+        <p id="summary-final-message" class="summary-final-message"></p>
+        <p id="summary-signature" class="summary-signature"></p>
+
+        <div class="nav-actions center-only">
+          <button type="button" class="btn btn-secondary btn-back" data-target="5">Editar escolhas</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Balão de mensagem divertida para o botão NÃO -->
+  <div id="tease-toast" class="tease-toast" role="status" aria-live="polite"></div>
+
+  <!-- Carrega primeiro o config.js e depois a lógica principal -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+            </html>
