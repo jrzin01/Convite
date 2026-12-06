@@ -510,6 +510,9 @@ document.addEventListener("DOMContentLoaded", () => {
     saveState();
   });
 
+  saveState();
+  });
+
   btnConfirmAll.addEventListener("click", () => {
     state.notes = notesTextarea.value.trim();
     saveState();
@@ -520,6 +523,89 @@ document.addEventListener("DOMContentLoaded", () => {
      10. ETAPA 6: RENDERIZAÇÃO DO RESUMO FINAL
      ---------------------------------------------------------- */
   function renderSummary() {
+    // Dia
+    let diaTexto = CONFIG.dia.opcaoFlexivel;
+    if (!state.dateFlexible && state.selectedDateISO) {
+      const d = parseISODate(state.selectedDateISO);
+      diaTexto = new Intl.DateTimeFormat("pt-BR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(d);
+      diaTexto = diaTexto.charAt(0).toUpperCase() + diaTexto.slice(1);
+    }
+
+    // Horário
+    const periodObj = CONFIG.horario.opcoes.find((o) => o.id === state.timePeriod);
+    let horarioTexto = periodObj ? periodObj.label : "";
+    if (state.specificTime) {
+      horarioTexto = horarioTexto
+        ? `${horarioTexto} — ${state.specificTime}`
+        : state.specificTime;
+    }
+
+    // Tipo de encontro
+    const typeObj = CONFIG.tipoEncontro.opcoes.find((o) => o.id === state.dateTypeId);
+    const tipoTexto = typeObj ? typeObj.titulo : "";
+
+    // Observações
+    const obsTexto = state.notes ? state.notes : CONFIG.resumo.semObservacoes;
+
+    document.getElementById("val-summary-dia").textContent = diaTexto;
+    document.getElementById("val-summary-horario").textContent = horarioTexto;
+    document.getElementById("val-summary-tipo").textContent = tipoTexto;
+    document.getElementById("val-summary-obs").textContent = obsTexto;
+  }
+
+  /* ----------------------------------------------------------
+     RESTAURA A ETAPA SALVA SE RECARREGAR A PÁGINA NA SESSÃO
+     ---------------------------------------------------------- */
+  if (state.currentStep && state.currentStep > 0) {
+    // Se estava na transição de celebração, vai direto ao planejamento
+    const initialStep = state.currentStep === 1 ? 2 : state.currentStep;
+    goToStep(initialStep);
+  }
+
+  /* ----------------------------------------------------------
+     FUNÇÕES AUXILIARES: PREENCHIMENTO DO CONFIG & FLORES
+     ---------------------------------------------------------- */
+  function formatText(template) {
+    return template
+      .replace(/\{nomeGarota\}/g, CONFIG.nomeGarota)
+      .replace(/\{nomeRemetente\}/g, CONFIG.nomeRemetente);
+  }
+
+  function populateTextsFromConfig() {
+    document.getElementById("greeting-text").textContent = formatText(CONFIG.saudacaoInicial);
+    document.getElementById("subtitle-text").textContent = formatText(CONFIG.subtituloConvite);
+    document.getElementById("main-question-text").textContent = formatText(CONFIG.mensagemConvite);
+    document.getElementById("btn-yes").textContent = CONFIG.textoBotaoSim;
+    document.getElementById("btn-no").textContent = CONFIG.textoBotaoNao;
+    document.getElementById("sender-signature").textContent = formatText(CONFIG.resumo.assinatura);
+
+    document.getElementById("accepted-message").textContent = formatText(CONFIG.mensagemAceitou);
+    document.getElementById("accepted-subtitle").textContent = formatText(CONFIG.subtituloAceitou);
+
+    document.getElementById("time-title").textContent = CONFIG.horario.titulo;
+    document.getElementById("specific-time-label").textContent = CONFIG.horario.labelHorarioEspecifico;
+    document.getElementById("specific-time-input").placeholder = CONFIG.horario.placeholderHorarioEspecifico;
+
+    document.getElementById("date-title").textContent = CONFIG.dia.titulo;
+    document.getElementById("btn-flexible-date").textContent = CONFIG.dia.opcaoFlexivel;
+
+    document.getElementById("type-title").textContent = CONFIG.tipoEncontro.titulo;
+
+    document.getElementById("notes-title").textContent = CONFIG.observacoes.titulo;
+    document.getElementById("notes-subtitle").textContent = CONFIG.observacoes.subtitulo;
+    document.getElementById("notes-textarea").placeholder = CONFIG.observacoes.placeholder;
+    document.getElementById("btn-confirm-all").textContent = CONFIG.observacoes.textoBotaoConfirmar;
+
+    document.getElementById("summary-title").textContent = CONFIG.resumo.titulo;
+    document.getElementById("label-summary-dia").textContent = CONFIG.resumo.labels.dia;
+    document.getElementById("label-summary-horario").textContent = CONFIG.resumo.labels.horario;
+    document.getElementById("label-summary-tipo").textContent = CONFIG.resumo.labels.tipo;
+    document.getElementById("
     // Dia
     let diaTexto = CONFIG.dia.opcaoFlexivel;
     if (!state.dateFlexible && state.selectedDateISO) {
