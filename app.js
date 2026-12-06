@@ -517,25 +517,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const { diaTexto, horarioTexto, tipoTexto, obsTexto } = getSummaryData();
 
+    const formData = new FormData();
+    formData.append("access_key", key);
+    formData.append("subject", `Convite aceito! Respostas de ${CONFIG.nomeGarota}`);
+    formData.append("from_name", CONFIG.nomeGarota);
+    formData.append("Convidada", CONFIG.nomeGarota);
+    formData.append("Dia_escolhido", diaTexto);
+    formData.append("Horario_disponivel", horarioTexto);
+    formData.append("Tipo_de_encontro", tipoTexto);
+    formData.append("Observacoes_especiais", obsTexto);
+
     try {
-      await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify({
-          access_key: key,
-          subject: `Convite aceito! Respostas de ${CONFIG.nomeGarota}`,
-          from_name: CONFIG.nomeGarota,
-          Convidada: CONFIG.nomeGarota,
-          "Dia escolhido": diaTexto,
-          "Horário disponível": horarioTexto,
-          "Tipo de encontro": tipoTexto,
-          "Observações especiais": obsTexto
-        })
+        body: formData
       });
-    } catch (_) {}
+      const result = await response.json();
+      if (!result.success) {
+        alert("Aviso do Web3Forms: " + (result.message || "Erro ao enviar"));
+      }
+    } catch (err) {
+      alert("Erro de conexão ao enviar: " + err.message);
+    }
   }
 
   btnConfirmAll.addEventListener("click", async () => {
